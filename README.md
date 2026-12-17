@@ -1,6 +1,6 @@
 # Spatial Concept Bottleneck for Interpretable Robot Learning
 
-Anonymous project page for the submission. Open `index.html` in a browser.
+Project page for the ICLR 2027 paper. Open `index.html` in a browser.
 
 Website template borrowed from [Nerfies](https://github.com/nerfies/nerfies.github.io).
 
