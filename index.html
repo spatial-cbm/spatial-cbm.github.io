@@ -43,10 +43,28 @@
     /* Bulma removes paragraph margins outside .content, so text ran into the next heading */
     .section p { margin-bottom: 1em; }
     .section h3.title { margin-top: 1.75em; }
+    .section h4.title { margin-top: 1.25em; }
     .section h2.title + p, .section h2.title + h3.title { margin-top: 0; }
+    .section-nav { position: sticky; top: 0; z-index: 30; background: #fff; border-bottom: 1px solid #e6e6e6;
+                   display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1.5rem; padding: 0.6rem 1rem; }
+    .section-nav a { color: #363636; font-size: 0.95rem; }
+    .section-nav a:hover { color: #3273dc; }
+    .section[id] { scroll-margin-top: 3rem; }
+    .narrow { max-width: 75%; margin-left: auto !important; margin-right: auto !important; }
+    @media (max-width: 768px) { .narrow { max-width: 100%; } }
+    details.more { margin: 0.5em 0 1.5em; }
+    details.more > summary { cursor: pointer; color: #3273dc; font-size: 0.95rem; margin-bottom: 0.75em; }
   </style>
 </head>
 <body>
+
+<nav class="section-nav">
+  <a href="#abstract">Abstract</a>
+  <a href="#video">Video</a>
+  <a href="#method">Method</a>
+  <a href="#results">Results</a>
+  <a href="#bibtex">BibTeX</a>
+</nav>
 
 <section class="hero">
   <div class="hero-body">
@@ -88,7 +106,7 @@
   </div>
 </section>
 
-<section class="section">
+<section class="section" id="abstract">
   <div class="container is-max-desktop">
     <div class="columns is-centered has-text-centered">
       <div class="column is-four-fifths">
@@ -103,7 +121,7 @@
   </div>
 </section>
 
-<section class="section">
+<section class="section" id="video">
   <div class="container is-max-desktop">
     <h2 class="title is-3 has-text-centered">Video</h2>
     <video controls playsinline preload="metadata" poster="./static/images/spatial-cbm-video-poster.jpg" width="100%">
@@ -113,7 +131,7 @@
   </div>
 </section>
 
-<section class="section">
+<section class="section" id="method">
   <div class="container is-max-desktop">
     <h2 class="title is-3">Method</h2>
 
@@ -131,6 +149,8 @@
       <figcaption class="cap">Spatial concept bottleneck for navigation. The concept predictor \(g\) (VGGT with fine-tuned global attention and a costmap head) predicts the costmap \(\hat C\) from the current view \(o_t\), the eight localized traversal frames \(m_{1..8}\) and the sub-goal \(a_t\). The task predictor \(f\) (the action head) takes only the costmap as input and outputs five waypoints.</figcaption>
     </figure>
     \[ C_t(u) = \psi\big(a^1_t, X_t(u)\big) = \big\lVert a^1_t - X_t(u) \big\rVert_2 \]
+    <details class="more">
+    <summary>Details</summary>
     <p>
       We define a spatial concept bottleneck for navigation as a visual representation of navigation affordances in the robot's current view.
       Here, the only anchor is the sub-goal, the pixel with the shortest path to the goal in the eight traversal frames nearest to the robot, and the egocentric entity is the 3D point \(X_t(u)\) of each pixel \(u\) of the current view.
@@ -141,6 +161,7 @@
       We therefore pick the sub-goal by path length and keep the costmap Euclidean, the straight-line distance to that sub-goal.
       Since the path to a nearby sub-goal is often close enough to a straight line, we expect this concept to be easier for VGGT to learn than the path length itself.
     </p>
+    </details>
 
     <h3 class="title is-4">Manipulation</h3>
     <figure>
@@ -148,6 +169,8 @@
       <figcaption class="cap">Spatial concept bottleneck on SmolVLA. Left: the concept \(c\) is where the source (\(c^1\)) and the destination (\(c^2\)) are relative to the gripper. The frozen vision encoder feeds only the concept predictor \(g\), which also reads the instruction \(H\) and the state. Its prediction \(\hat c\) enters the task predictor \(f\) as concept tokens, after the instruction \(H\) and the state, and the image tokens are removed. \(f\) is SmolVLA's frozen language layers and its trained action expert. An intervention replaces \(\hat c\) with \(\tilde c\).</figcaption>
     </figure>
     \[ c^k_t = \psi (a^k_t, r_t) = \beta\left(a^k_t - r_t\right), \qquad k \in \{1, 2\} \]
+    <details class="more">
+    <summary>Details</summary>
     <p>
       For manipulation, we define two exocentric spatial entities: source and destination, corresponding respectively to the pick and place objects.
       The source object defines where to act as \(a^1_t\) and the destination defines where to place as \(a^2_t\).
@@ -160,6 +183,7 @@
       The queries attend to the image tokens of both cameras from the frozen vision encoder, the robot state, and the word embeddings of the instruction, and each query's output goes to its own classifier over the 13 bins, trained with cross-entropy.
       The action expert reads only the instruction \(H\), the state \(\rho_t\) and the six concept tokens.
     </p>
+    </details>
     <div class="columns is-vcentered">
       <div class="column is-two-thirds">
         <img src="./static/images/manip-bins.png" alt="The concept along one rollout">
@@ -174,11 +198,12 @@
   </div>
 </section>
 
-<section class="section">
+<section class="section" id="results">
   <div class="container is-max-desktop">
     <h2 class="title is-3">Results</h2>
 
-    <h3 class="title is-4">Navigation</h3>
+    <h3 class="title is-4">Quantitative results</h3>
+    <h4 class="title is-5">Navigation</h4>
     <p class="cap">Spatial CBM is on par with or better than Direct Action on average.</p>
     <div class="table-wrap">
       <table class="table paper-table">
@@ -198,15 +223,17 @@
       </table>
     </div>
     <p class="cap">SPL and SSPL on four navigation tasks, mean and standard deviation over two seeds on all 126 episodes (32 Imitate, 32 Alt-goal, 31 Shortcut, 31 Reverse). Best non-oracle scores are in bold. GT-Geodesics and GT-ED have no sub-goal and give the distance to the final goal along the shortest path and in a straight line, respectively. GT-ED (sub-goal) is the true concept, and every learned row uses the same sub-goal.</p>
+    <details class="more">
+    <summary>Details</summary>
     <p>
       With our own true concept, GT-ED (sub-goal), the controller does better than every learned variant on Imitate, Alt-goal and Shortcut.
       This implies that having the spatial concept as an intermediary is in itself not a performance bottleneck, rather it is the lack of the ability to predict perfect concepts.
       GT-ED (sub-goal) fails only on Reverse, where the sub-goal is often behind the robot.
       The straight-line distance to a point behind the robot is lowest at the pixels nearest the robot, so the costmap gives no signal to turn around.
     </p>
+    </details>
 
-    <br>
-    <h3 class="title is-4">Manipulation</h3>
+    <h4 class="title is-5">Manipulation</h4>
     <p class="cap">With true concepts the spatial bottleneck performs on par with Direct Action, and swapping the source and destination brings the GT policy down to 4.5%.</p>
     <div class="table-wrap">
       <table class="table paper-table">
@@ -227,11 +254,14 @@
       </table>
     </div>
     <p class="cap">Success (%) on the ten LIBERO-Spatial tasks over two training seeds (<sup>†</sup>one seed), with 200 episodes per seed. Best non-oracle scores are in bold.</p>
+    <details class="more">
+    <summary>Details</summary>
     <p>
       With predicted concepts, both Spatial CBM* and Spatial CBM fall below Direct Action.
       As in navigation, this gap comes from predicting the concept and not from the bottleneck itself, and intervening on the concept recovers part of it.
       When objects are moved 5&ndash;10&nbsp;cm away from their positions in the demonstrations (table (b) below), true concepts still guide the robot at least as well as Direct Action, but the concept predictor makes more errors and Spatial CBM falls below Direct Action, so here as well the limit is the concept predictor.
     </p>
+    </details>
     <div class="columns is-centered">
       <div class="column is-narrow table-wrap">
         <table class="table paper-table">
@@ -265,19 +295,26 @@
   </div>
 </section>
 
-<section class="section">
+<section class="section" id="intervention" style="padding-top: 0;">
   <div class="container is-max-desktop">
-    <h2 class="title is-3">Intervention</h2>
+    <h3 class="title is-4">Intervention</h3>
     <p>
       The key benefit of the bottleneck structure of CBMs is that they allow intervention of human-interpretable concepts at test time.
+    </p>
+    \[ \tilde{c}^k_t = \psi\big(\tilde{a}^k_t, r\big), \qquad \tilde{y}_t = f(\tilde{c}_t, \rho_t) \]
+    <details class="more">
+    <summary>Details</summary>
+    <p>
       They provide insight into the model's intent which it <i>has</i> to use to generate outputs.
       The intervener is provided all information of \(x_t\) and the predicted spatial concept \(\hat{c}_t\), and the oracle has additional access to the true concept \(c_t\).
       Based on the design of the spatial concept bottleneck, the intervener provides exocentric entities \(\tilde{a}^k_t\), while the robot's own ego entities are unchanged.
       We are thus able to re-generate the entire concept on intervention without changing all the exocentric entities.
     </p>
-    \[ \tilde{c}^k_t = \psi\big(\tilde{a}^k_t, r\big), \qquad \tilde{y}_t = f(\tilde{c}_t, \rho_t) \]
+    </details>
 
-    <h3 class="title is-4">Manipulation</h3>
+    <h4 class="title is-5">Manipulation</h4>
+    <details class="more">
+    <summary>Details</summary>
     <p>
       In manipulation, the intervener provides the source or destination point \(\tilde{a}^k_t\), and the concept is regenerated.
       We use the oracle as the intervener and test three uses of the same operation.
@@ -290,6 +327,7 @@
       Keeping the image tokens along with concepts gives about the same success, but steering then works only in some tasks, as the images pull the robot back to the bowl it was trained on (table (a) above).
       For the unseen object, the robot places the ramekin in 67.0% of the episodes, against 7.0% for Direct Action.
     </p>
+    </details>
     <figure>
       <img src="./static/images/manip-interventions.png" alt="Manipulation interventions">
       <figcaption class="cap">Intervention on the manipulation concept, with two runs from the same start in each panel, without (top) and with (bottom) the intervention.</figcaption>
@@ -309,8 +347,9 @@
       </div>
     </div>
 
-    <br>
-    <h3 class="title is-4">Navigation</h3>
+    <h4 class="title is-5">Navigation</h4>
+    <details class="more">
+    <summary>Details</summary>
     <p>
       We split the spatial concept bottleneck of navigation, the costmap, into three sectors: left, center, and right, which map the three most common commands an intervener would likely give.
       Each sector is a column which spans five, six, and five pixels respectively of the \(16\times16\) costmap.
@@ -325,6 +364,7 @@
       It is required to output &ldquo;none&rdquo; if no change is required, or the proposed sector along with a brief reasoning.
       The trigger is tested with and without the oracle gate. With the gate, the oracle detects differences between the predicted and true costmaps and triggers the intervention. Without it, Claude decides at every check.
     </p>
+    </details>
     <p>
       Without edits, Spatial CBM succeeds in 84 of the 126 episodes.
       The oracle's intervention fixes six episodes and breaks one.
@@ -357,14 +397,16 @@
   </div>
 </section>
 
-<section class="section">
+<section class="section" id="real-world" style="padding-top: 0;">
   <div class="container is-max-desktop">
-    <h2 class="title is-3">Real-world results: navigation</h2>
+    <h3 class="title is-4">Real-world results: navigation</h3>
     <p>
       We test the navigation setup on a Unitree Go2 in a home, run open loop on recorded data.
       We record a mapping run and three repeat runs of the same route.
       We use the frames from these three runs to see where we can intervene.
     </p>
+    <details class="more">
+    <summary>Details</summary>
     <p>
       The setup is the same as in simulation, except the sub-goal comes from A* on the robot's lidar floor map instead of the navigation mesh.
       The model is the same one, trained only in simulation.
@@ -375,22 +417,23 @@
       In one, the minimum was on a bed and Claude answered &ldquo;center&rdquo;, since &ldquo;the white air purifier from the destination picture stands on open floor at the right edge of the center region&rdquo;.
       On the other 5 it said &ldquo;none&rdquo;.
     </p>
-    <figure>
-      <img src="./static/images/go2-claude-input.png" alt="Claude's inputs for one real frame">
+    </details>
+    <figure class="narrow">
+      <a href="./static/images/go2-claude-input.png" target="_blank"><img src="./static/images/go2-claude-input.png" alt="Claude's inputs for one real frame"></a>
       <figcaption class="cap">Claude's inputs for one frame. Left: the current view with the predicted costmap \(\hat C\), where + marks its minimum. Middle: the frame from the mapping run with the sub-goal circled. Right: the destination.</figcaption>
     </figure>
-    <figure>
-      <img src="./static/images/go2-claude-edits.png" alt="Claude's edits on real frames">
+    <figure class="narrow">
+      <a href="./static/images/go2-claude-edits.png" target="_blank"><img src="./static/images/go2-claude-edits.png" alt="Claude's edits on real frames"></a>
       <figcaption class="cap">Claude's edits on real frames. Left: the predicted costmap \(\hat C\), with its minimum circled. Right: the costmap after re-running \(g\) with a pixel in the sector Claude names as the new sub-goal (cross), and its minimum moves there. Claude's reasons: (a) &ldquo;The + sits at the foot of the curtain against the wall, a dead end, while the open floor and the room with the whiteboard stand lie past the curtain to the right.&rdquo; (b) &ldquo;The destination is the white air purifier in front of the whiteboard, which stands at the right edge of the center column, while the + sits at the bottom of the left column against the bed frame.&rdquo; (c) &ldquo;The + sits on the bed at the far left, while the white air purifier from the destination picture stands on open floor at the right edge of the center region.&rdquo;</figcaption>
     </figure>
   </div>
 </section>
 
-<section class="section">
+<section class="section" id="qualitative" style="padding-top: 0;">
   <div class="container is-max-desktop">
-    <h2 class="title is-3">More qualitative results</h2>
+    <h3 class="title is-4">Qualitative results</h3>
 
-    <h3 class="title is-4">Navigation: episodes rescued by Claude behind the oracle gate</h3>
+    <h4 class="title is-5">Navigation: episodes rescued by Claude behind the oracle gate</h4>
     <p>
       Each panel shows one decision of Claude, with its stated reason at the top and the traversal frames it was given below.
       Left: what Claude saw, the current view with the predicted costmap, where + marks its minimum.
@@ -398,45 +441,45 @@
       Right: the frame with the sub-goal circled (top) and the destination (bottom).
     </p>
     <div class="columns is-multiline gallery">
-      <div class="column is-full">
+      <div class="column is-full narrow">
         <img src="./static/images/rescued-imitate-wall-to-corridor.jpg" alt="">
         <p class="cap">Imitate: Claude moves the costmap's minimum off a wall onto the corridor, which is also the oracle's sector.</p>
       </div>
-      <div class="column is-full">
+      <div class="column is-full narrow">
         <img src="./static/images/rescued-shortcut-off-furniture.jpg" alt="">
         <p class="cap">Shortcut: Claude steers the robot off the furniture toward the open living area, against the oracle's sector.</p>
       </div>
-      <div class="column is-full">
+      <div class="column is-full narrow">
         <img src="./static/images/rescued-reverse-hallway-behind.jpg" alt="">
         <p class="cap">Reverse (second training seed): Claude recognizes that the way out of the bedroom is behind and to the left.</p>
       </div>
     </div>
 
-    <h3 class="title is-4">Navigation: episodes broken by Claude</h3>
+    <h4 class="title is-5">Navigation: episodes broken by Claude</h4>
     <p>
       In each panel, Claude's stated reason shows why the edit broke the episode.
       In Alt-goal the goal is not at the end of the recorded route, so relying on the route frames over the destination image misleads Claude.
     </p>
     <div class="columns is-multiline gallery">
-      <div class="column is-full">
+      <div class="column is-full narrow">
         <img src="./static/images/broken-shortcut-bed-blocks-center.jpg" alt="">
         <p class="cap">Shortcut: &ldquo;The bed blocks the center, open floor toward the doorway on the right is the way forward.&rdquo; Claude follows the doorway seen in the route frames, while the shorter path to the goal goes left.</p>
       </div>
-      <div class="column is-full">
+      <div class="column is-full narrow">
         <img src="./static/images/nogate-broken-altgoal-false-alarm.jpg" alt="">
         <p class="cap">Alt-goal, without the oracle gate: the predicted costmap was already correct, and Claude follows the route frames toward a doorway on the left, although the goal lies ahead.</p>
       </div>
-      <div class="column is-full">
+      <div class="column is-full narrow">
         <img src="./static/images/nogate-broken-altgoal-bathroom-doorway.jpg" alt="">
         <p class="cap">Alt-goal, without the oracle gate: &ldquo;The robot has driven into the bathroom doorway.&rdquo; Claude follows the route frames back toward the hallway, although the goal lies ahead.</p>
       </div>
     </div>
 
-    <h3 class="title is-4">Manipulation</h3>
+    <h4 class="title is-5">Manipulation</h4>
     <p>
       The boxes show the bins the concept assigns to the source (orange) and the destination (blue) around the gripper, and green marks each object's true position.
     </p>
-    <figure>
+    <figure class="narrow">
       <img src="./static/images/manip-correct.png" alt="Correction">
       <figcaption class="cap">Correction, from the same start. Top: with the predicted concept \(\hat c\), the source concept is off by two bins at the start of the approach, and the robot fails. Bottom: with the corrected concept \(\tilde c\), the robot places the bowl. This episode uses a concept predictor trained on \(128 \times 128\) images.</figcaption>
     </figure>
@@ -445,11 +488,11 @@
         <video autoplay muted loop playsinline width="100%"><source src="./static/videos/correct-task1.mp4" type="video/mp4"></video>
       </div>
     </div>
-    <figure>
+    <figure class="narrow">
       <img src="./static/images/manip-steer.png" alt="Steering">
       <figcaption class="cap">Steering, from the same start, with the action expert trained on a single sentence shared across all tasks. Top: with the true concept, the robot places the named bowl. Bottom: the intervener provides the other, identical bowl as the source \(\tilde a^1_t\), and the robot places that bowl.</figcaption>
     </figure>
-    <figure>
+    <figure class="narrow">
       <img src="./static/images/manip-ramekin.png" alt="Unseen object">
       <figcaption class="cap">Unseen object, from the same start. Top: Direct Action, with its instruction asking for the ramekin, does not place it. Bottom: the intervener provides the ramekin as the source \(\tilde a^1_t\), and the robot places it on the plate.</figcaption>
     </figure>
