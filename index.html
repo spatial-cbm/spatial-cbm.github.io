@@ -20,7 +20,8 @@
   <script>
     window.MathJax = {tex: {inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']]}};
     $(document).ready(function () {
-      bulmaCarousel.attach('.carousel', {slidesToScroll: 1, slidesToShow: 1, loop: true, infinite: true, autoplay: false});
+      bulmaCarousel.attach('.carousel', {slidesToScroll: 1, slidesToShow: 1, loop: true, infinite: true, autoplay: false, navigationSwipe: true,
+        breakpoints: [{changePoint: 480, slidesToShow: 1, slidesToScroll: 1}, {changePoint: 640, slidesToShow: 1, slidesToScroll: 1}]});
     });
   </script>
   <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
@@ -50,6 +51,11 @@
     .section-nav a { color: #363636; font-size: 0.95rem; }
     .section-nav a:hover { color: #3273dc; }
     .section[id] { scroll-margin-top: 3rem; }
+    .nav-group { position: relative; }
+    .nav-sub { display: none; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+               background: #fff; border: 1px solid #e6e6e6; padding: 0.4rem 0.8rem; white-space: nowrap; }
+    .nav-sub a { display: block; font-size: 0.9rem; padding: 0.15rem 0; }
+    .nav-group:hover .nav-sub, .nav-group:focus-within .nav-sub { display: block; }
     .hero .hero-body { padding-bottom: 0.5rem; }
     .publication-links { margin-top: 0.25rem; }
     .section { padding-top: 2rem; padding-bottom: 2rem; }
@@ -57,6 +63,17 @@
     #video { padding-top: 0.5rem; }
     .narrow { max-width: 75%; margin-left: auto !important; margin-right: auto !important; }
     @media (max-width: 768px) { .narrow { max-width: 100%; } }
+    .tldr { margin-top: 2rem; }
+    .tldr ul { list-style: disc; margin-left: 1.25rem; }
+    .tldr li { margin-bottom: 0.35rem; }
+    .slider-pagination { position: static; margin-top: 0.5rem; }
+    .slider-page { background: #bbb; }
+    .slider-page.is-active { background: #363636; }
+    mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+    @media (max-width: 768px) {
+      .has-text-justified { text-align: left !important; }
+      .publication-title { font-size: 2rem !important; }
+    }
     details.more { margin: 0.5em 0 1.5em; }
     details.more > summary { cursor: pointer; color: #3273dc; font-size: 0.95rem; margin-bottom: 0.75em; }
   </style>
@@ -67,7 +84,15 @@
   <a href="#abstract">Abstract</a>
   <a href="#video">Video</a>
   <a href="#method">Method</a>
-  <a href="#results">Results</a>
+  <span class="nav-group">
+    <a href="#results">Results</a>
+    <span class="nav-sub">
+      <a href="#results">Quantitative</a>
+      <a href="#intervention">Intervention</a>
+      <a href="#real-world">Real world</a>
+      <a href="#qualitative">Qualitative</a>
+    </span>
+  </span>
   <a href="#bibtex">BibTeX</a>
 </nav>
 
@@ -133,12 +158,25 @@
       <source src="./static/videos/spatial-cbm-video.mp4" type="video/mp4">
     </video>
     <p class="cap">Music: Convergence by Scott Buckley, released under CC-BY 4.0. <a href="https://www.scottbuckley.com.au">www.scottbuckley.com.au</a></p>
+    <div class="columns is-centered">
+      <div class="column is-four-fifths">
+        <div class="tldr">
+          <h2 class="title is-3 has-text-centered">Takeaways</h2>
+          <ul>
+            <li>The key benefit of the bottleneck structure of CBMs is that they allow intervention of human-interpretable concepts at test time.</li>
+            <li>The bottleneck sits where the visual inputs are turned into a spatial concept.</li>
+            <li>Having the spatial concept as an intermediary is in itself not a performance bottleneck, rather it is the lack of the ability to predict perfect concepts.</li>
+            <li>Methods that can successfully intervene are likely to match or improve performance in this case, and clever concepts allow for extracting this from the frozen models themselves.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
 <section class="section" id="method">
   <div class="container is-max-desktop">
-    <h2 class="title is-3">Method</h2>
+    <h2 class="title is-3 has-text-centered">Method</h2>
 
     <p>
       We define a spatial concept as a geometric relationship between entities corresponding to the task and the robot, which can be computed directly from the scene's geometry.
@@ -146,11 +184,11 @@
       The robot executes \(\hat{y}_t\), observes \(o_{t+1}\), and the loop repeats.
     </p>
     \[ c^k_t = \psi\big(a^k_t, r\big), \qquad r \in R_t \]
-    <p class="cap has-text-centered">The task mandates an exocentric entity \(a^k_t\), such as a navigation sub-goal or a destination point for the gripper, and the robot provides an egocentric entity \(r\).</p>
+    <p class="cap">The task mandates an exocentric entity \(a^k_t\), such as a navigation sub-goal or a destination point for the gripper, and the robot provides an egocentric entity \(r\).</p>
 
     <h3 class="title is-4">Navigation</h3>
     <figure>
-      <img src="./static/images/nav-setup.png" alt="Navigation setup">
+      <a href="./static/images/nav-setup.png" target="_blank"><img src="./static/images/nav-setup.png" alt="Navigation setup"></a>
       <figcaption class="cap">Spatial concept bottleneck for navigation. The concept predictor \(g\) (VGGT with fine-tuned global attention and a costmap head) predicts the costmap \(\hat C\) from the current view \(o_t\), the eight localized traversal frames \(m_{1..8}\) and the sub-goal \(a_t\). The task predictor \(f\) (the action head) takes only the costmap as input and outputs five waypoints.</figcaption>
     </figure>
     \[ C_t(u) = \psi\big(a^1_t, X_t(u)\big) = \big\lVert a^1_t - X_t(u) \big\rVert_2 \]
@@ -170,7 +208,7 @@
 
     <h3 class="title is-4">Manipulation</h3>
     <figure>
-      <img src="./static/images/manip-setup.png" alt="Manipulation setup">
+      <a href="./static/images/manip-setup.png" target="_blank"><img src="./static/images/manip-setup.png" alt="Manipulation setup"></a>
       <figcaption class="cap">Spatial concept bottleneck on SmolVLA. Left: the concept \(c\) is where the source (\(c^1\)) and the destination (\(c^2\)) are relative to the gripper. The frozen vision encoder feeds only the concept predictor \(g\), which also reads the instruction \(H\) and the state. Its prediction \(\hat c\) enters the task predictor \(f\) as concept tokens, after the instruction \(H\) and the state, and the image tokens are removed. \(f\) is SmolVLA's frozen language layers and its trained action expert. An intervention replaces \(\hat c\) with \(\tilde c\).</figcaption>
     </figure>
     \[ c^k_t = \psi (a^k_t, r_t) = \beta\left(a^k_t - r_t\right), \qquad k \in \{1, 2\} \]
@@ -191,7 +229,7 @@
     </details>
     <div class="columns is-vcentered">
       <div class="column is-two-thirds">
-        <img src="./static/images/manip-bins.png" alt="The concept along one rollout">
+        <a href="./static/images/manip-bins.png" target="_blank"><img src="./static/images/manip-bins.png" alt="The concept along one rollout"></a>
       </div>
       <div class="column">
         <video autoplay muted loop playsinline width="100%">
@@ -205,11 +243,11 @@
 
 <section class="section" id="results">
   <div class="container is-max-desktop">
-    <h2 class="title is-3">Results</h2>
+    <h2 class="title is-3 has-text-centered">Results</h2>
 
     <h3 class="title is-4">Quantitative results</h3>
     <h4 class="title is-5">Navigation</h4>
-    <p class="cap">Spatial CBM is on par with or better than Direct Action on average.</p>
+    <p>Spatial CBM is on par with or better than Direct Action on average.</p>
     <div class="table-wrap">
       <table class="table paper-table">
         <thead>
@@ -239,7 +277,7 @@
     </details>
 
     <h4 class="title is-5">Manipulation</h4>
-    <p class="cap">With true concepts the spatial bottleneck performs on par with Direct Action, and swapping the source and destination brings the GT policy down to 4.5%.</p>
+    <p>With true concepts the spatial bottleneck performs on par with Direct Action, and swapping the source and destination brings the GT policy down to 4.5%.</p>
     <div class="table-wrap">
       <table class="table paper-table">
         <thead>
@@ -327,14 +365,14 @@
       For steering, we train the action expert with a single sentence shared across all ten tasks in place of the instruction, so that the concept is the only input that tells the robot which bowl to pick, and the oracle provides the position of the other, identical bowl as the source.
       For an unseen object, the oracle provides the position of the ramekin, which is never moved in any demonstration, and we compare against Direct Action whose instruction asks for the ramekin.
     </p>
+    </details>
     <p>
       Editing the source concept makes the robot place the other bowl in 93.5% of the episodes.
       Keeping the image tokens along with concepts gives about the same success, but steering then works only in some tasks, as the images pull the robot back to the bowl it was trained on (table (a) above).
       For the unseen object, the robot places the ramekin in 67.0% of the episodes, against 7.0% for Direct Action.
     </p>
-    </details>
     <figure>
-      <img src="./static/images/manip-interventions.png" alt="Manipulation interventions">
+      <a href="./static/images/manip-interventions.png" target="_blank"><img src="./static/images/manip-interventions.png" alt="Manipulation interventions"></a>
       <figcaption class="cap">Intervention on the manipulation concept, with two runs from the same start in each panel, without (top) and with (bottom) the intervention.</figcaption>
     </figure>
     <div class="columns">
@@ -447,15 +485,15 @@
     </p>
     <div class="columns is-multiline gallery">
       <div class="column is-full narrow">
-        <img src="./static/images/rescued-imitate-wall-to-corridor.jpg" alt="">
+        <a href="./static/images/rescued-imitate-wall-to-corridor.jpg" target="_blank"><img src="./static/images/rescued-imitate-wall-to-corridor.jpg" alt=""></a>
         <p class="cap">Imitate: Claude moves the costmap's minimum off a wall onto the corridor, which is also the oracle's sector.</p>
       </div>
       <div class="column is-full narrow">
-        <img src="./static/images/rescued-shortcut-off-furniture.jpg" alt="">
+        <a href="./static/images/rescued-shortcut-off-furniture.jpg" target="_blank"><img src="./static/images/rescued-shortcut-off-furniture.jpg" alt=""></a>
         <p class="cap">Shortcut: Claude steers the robot off the furniture toward the open living area, against the oracle's sector.</p>
       </div>
       <div class="column is-full narrow">
-        <img src="./static/images/rescued-reverse-hallway-behind.jpg" alt="">
+        <a href="./static/images/rescued-reverse-hallway-behind.jpg" target="_blank"><img src="./static/images/rescued-reverse-hallway-behind.jpg" alt=""></a>
         <p class="cap">Reverse (second training seed): Claude recognizes that the way out of the bedroom is behind and to the left.</p>
       </div>
     </div>
@@ -467,15 +505,15 @@
     </p>
     <div class="columns is-multiline gallery">
       <div class="column is-full narrow">
-        <img src="./static/images/broken-shortcut-bed-blocks-center.jpg" alt="">
+        <a href="./static/images/broken-shortcut-bed-blocks-center.jpg" target="_blank"><img src="./static/images/broken-shortcut-bed-blocks-center.jpg" alt=""></a>
         <p class="cap">Shortcut: &ldquo;The bed blocks the center, open floor toward the doorway on the right is the way forward.&rdquo; Claude follows the doorway seen in the route frames, while the shorter path to the goal goes left.</p>
       </div>
       <div class="column is-full narrow">
-        <img src="./static/images/nogate-broken-altgoal-false-alarm.jpg" alt="">
+        <a href="./static/images/nogate-broken-altgoal-false-alarm.jpg" target="_blank"><img src="./static/images/nogate-broken-altgoal-false-alarm.jpg" alt=""></a>
         <p class="cap">Alt-goal, without the oracle gate: the predicted costmap was already correct, and Claude follows the route frames toward a doorway on the left, although the goal lies ahead.</p>
       </div>
       <div class="column is-full narrow">
-        <img src="./static/images/nogate-broken-altgoal-bathroom-doorway.jpg" alt="">
+        <a href="./static/images/nogate-broken-altgoal-bathroom-doorway.jpg" target="_blank"><img src="./static/images/nogate-broken-altgoal-bathroom-doorway.jpg" alt=""></a>
         <p class="cap">Alt-goal, without the oracle gate: &ldquo;The robot has driven into the bathroom doorway.&rdquo; Claude follows the route frames back toward the hallway, although the goal lies ahead.</p>
       </div>
     </div>
@@ -485,7 +523,7 @@
       The boxes show the bins the concept assigns to the source (orange) and the destination (blue) around the gripper, and green marks each object's true position.
     </p>
     <figure class="narrow">
-      <img src="./static/images/manip-correct.png" alt="Correction">
+      <a href="./static/images/manip-correct.png" target="_blank"><img src="./static/images/manip-correct.png" alt="Correction"></a>
       <figcaption class="cap">Correction, from the same start. Top: with the predicted concept \(\hat c\), the source concept is off by two bins at the start of the approach, and the robot fails. Bottom: with the corrected concept \(\tilde c\), the robot places the bowl. This episode uses a concept predictor trained on \(128 \times 128\) images.</figcaption>
     </figure>
     <div class="columns is-centered">
@@ -494,11 +532,11 @@
       </div>
     </div>
     <figure class="narrow">
-      <img src="./static/images/manip-steer.png" alt="Steering">
+      <a href="./static/images/manip-steer.png" target="_blank"><img src="./static/images/manip-steer.png" alt="Steering"></a>
       <figcaption class="cap">Steering, from the same start, with the action expert trained on a single sentence shared across all tasks. Top: with the true concept, the robot places the named bowl. Bottom: the intervener provides the other, identical bowl as the source \(\tilde a^1_t\), and the robot places that bowl.</figcaption>
     </figure>
     <figure class="narrow">
-      <img src="./static/images/manip-ramekin.png" alt="Unseen object">
+      <a href="./static/images/manip-ramekin.png" target="_blank"><img src="./static/images/manip-ramekin.png" alt="Unseen object"></a>
       <figcaption class="cap">Unseen object, from the same start. Top: Direct Action, with its instruction asking for the ramekin, does not place it. Bottom: the intervener provides the ramekin as the source \(\tilde a^1_t\), and the robot places it on the plate.</figcaption>
     </figure>
   </div>
@@ -508,7 +546,7 @@
   <div class="container is-max-desktop">
     <div class="columns is-centered">
       <div class="column is-four-fifths">
-        <div style="display:flex; align-items:center; justify-content:space-between;">
+        <div style="display:flex; align-items:center; justify-content:center; gap:1rem;">
           <h2 class="title is-3" style="margin-bottom: 0;">BibTeX</h2>
           <button id="copy-bibtex" class="button is-small is-rounded is-light">Copy</button>
         </div>
