@@ -473,6 +473,40 @@
   </div>
 </section>
 
+<section class="section" id="bibtex" style="padding-top: 0;">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-four-fifths">
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <h2 class="title is-3" style="margin-bottom: 0;">BibTeX</h2>
+          <button id="copy-bibtex" class="button is-small is-rounded is-light">Copy</button>
+        </div>
+        <pre style="margin-top: 1rem;"><code id="bibtex-text">@inproceedings{spatialcbm2027,
+  title     = {Spatial Concept Bottleneck for Interpretable Robot Learning},
+  author    = {Pandya, Krish and Chaudhary, Tanishq and Khan, Mehrish and Garg, Sourav},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2027},
+  note      = {Project page: https://spatial-cbm.github.io/}
+}</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.getElementById("copy-bibtex").addEventListener("click", function () {
+    var copyButton = this;
+    var bibtex = document.getElementById("bibtex-text").textContent.trim();
+    navigator.clipboard.writeText(bibtex).then(function () {
+      copyButton.textContent = "Copied!";
+    }, function () {
+      copyButton.textContent = "Copy failed";
+    }).finally(function () {
+      setTimeout(function () { copyButton.textContent = "Copy"; }, 1500);
+    });
+  });
+</script>
+
 <footer class="footer">
   <div class="container">
     <div class="columns is-centered">
